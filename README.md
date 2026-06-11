@@ -45,3 +45,19 @@ This application integrates Firebase (Analytics & Realtime Database). To make it
 4. Download the `google-services.json` file provided by Firebase.
 5. Place the downloaded `google-services.json` file directly into the `app/` directory of this repository.
 6. Make sure to configure Realtime Database rules in the Firebase console if you are using it for WebRTC signaling.
+
+## How WebRTC Calls Work in this App
+
+This application uses **WebRTC** for real-time peer-to-peer media streaming and **Firebase Realtime Database** as the signaling server to connect users. 
+
+### 1. Media Initialization
+The `WebRTCClient` captures video from the device's front-facing camera (720p @ 30fps) and audio from the microphone. These tracks are packaged into a local stream and rendered on the user's screen.
+
+### 2. Signaling (The Handshake)
+To establish a connection over the internet, devices must exchange connection details:
+- **Caller**: Generates an "Offer" containing media capabilities and uploads it to Firebase (`calls/{callId}/offer`).
+- **Callee**: Listens to the specific call ID. Upon detecting the offer, it generates an "Answer" and uploads it to Firebase (`calls/{callId}/answer`).
+- **ICE Candidates**: Both devices generate network routing information (ICE candidates using Google's STUN server) to find the best network path and push them to Firebase.
+
+### 3. Peer-to-Peer Connection
+Once the Offer, Answer, and ICE candidates are successfully exchanged through Firebase, the WebRTC `PeerConnection` is fully established. Audio and video data then stream **directly** between the two devices peer-to-peer, bypassing the Firebase server entirely to ensure low latency.
