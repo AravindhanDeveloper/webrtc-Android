@@ -3,6 +3,8 @@ package com.android.test.webrtc
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -11,6 +13,21 @@ import org.webrtc.*
 class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val _callState = MutableStateFlow<CallState>(CallState.Idle)
     val callState: StateFlow<CallState> = _callState
+
+    private val _isMicEnabled = MutableStateFlow(true)
+    val isMicEnabled: StateFlow<Boolean> = _isMicEnabled
+
+    private val _isCameraEnabled = MutableStateFlow(true)
+    val isCameraEnabled: StateFlow<Boolean> = _isCameraEnabled
+
+    private val _isSpeakerOn = MutableStateFlow(true)
+    val isSpeakerOn: StateFlow<Boolean> = _isSpeakerOn
+
+    // Call duration in seconds
+    private val _callDurationSeconds = MutableStateFlow(0L)
+    val callDurationSeconds: StateFlow<Long> = _callDurationSeconds
+
+    private var timerJob: Job? = null
 
     private var webRTCClient: WebRTCClient? = null
     private var signalingClient: SignalingClient? = null
@@ -21,8 +38,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
         webRTCClient = WebRTCClient(getApplication(), object : AppPeerConnectionObserver() {
             override fun onIceCandidate(candidate: IceCandidate?) {
-                candidate?.let { 
-                    signalingClient?.sendIceCandidate(it, isCaller) 
+                candidate?.let {
+                    signalingClient?.sendIceCandidate(it, isCaller)
                 }
             }
 
@@ -31,6 +48,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 if (track is VideoTrack) {
                     track.addSink(remoteView)
                     _callState.value = CallState.Connected
+                    startTimer()
                 }
             }
         })
@@ -47,16 +65,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         signalingClient = SignalingClient(id)
         signalingClient?.clearData()
 
-        // Listen for remote ICE candidates (as caller, listen for callee candidates)
         signalingClient?.listenForIceCandidates(true) { candidate ->
             webRTCClient?.addIceCandidate(candidate)
         }
 
         webRTCClient?.call(object : AppSdpObserver() {
             override fun onCreateSuccess(sdp: SessionDescription?) {
-                sdp?.let { 
-                    signalingClient?.sendOffer(it)
-                }
+                sdp?.let { signalingClient?.sendOffer(it) }
             }
         })
 
@@ -71,7 +86,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _callState.value = CallState.Answering
         signalingClient = SignalingClient(id)
 
-        // Listen for remote ICE candidates (as callee, listen for caller candidates)
         signalingClient?.listenForIceCandidates(false) { candidate ->
             webRTCClient?.addIceCandidate(candidate)
         }
@@ -88,12 +102,43 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun endCall() {
         webRTCClient?.endCall()
+        stopTimer()
         _callState.value = CallState.Idle
         signalingClient?.clearData()
     }
 
-    fun toggleSpeaker(enable: Boolean) {
-        webRTCClient?.toggleSpeaker(enable)
+    fun toggleSpeaker() {
+        val newState = !_isSpeakerOn.value
+        _isSpeakerOn.value = newState
+        webRTCClient?.toggleSpeaker(newState)
+    }
+
+    fun toggleMic() {
+        val newState = !_isMicEnabled.value
+        _isMicEnabled.value = newState
+        webRTCClient?.toggleMic(newState)
+    }
+
+    fun toggleCamera() {
+        val newState = !_isCameraEnabled.value
+        _isCameraEnabled.value = newState
+        webRTCClient?.toggleCamera(newState)
+    }
+
+    private fun startTimer() {
+        timerJob?.cancel()
+        _callDurationSeconds.value = 0L
+        timerJob = viewModelScope.launch {
+            while (true) {
+                delay(1000)
+                _callDurationSeconds.value++
+            }
+        }
+    }
+
+    private fun stopTimer() {
+        timerJob?.cancel()
+        _callDurationSeconds.value = 0L
     }
 
     sealed class CallState {

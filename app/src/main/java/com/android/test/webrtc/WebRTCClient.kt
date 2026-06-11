@@ -139,4 +139,12 @@ class WebRTCClient(
         audioManager.isSpeakerphoneOn = enable
         audioManager.mode = if (enable) android.media.AudioManager.MODE_IN_COMMUNICATION else android.media.AudioManager.MODE_NORMAL
     }
+
+    fun toggleMic(enable: Boolean) {
+        localAudioTrack?.setEnabled(enable)
+    }
+
+    fun toggleCamera(enable: Boolean) {
+        localVideoTrack?.setEnabled(enable)
+    }
 }
