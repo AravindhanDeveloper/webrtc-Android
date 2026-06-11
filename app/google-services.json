@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "550928356659",
+    "project_id": "login-d2b6a",
+    "storage_bucket": "login-d2b6a.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:550928356659:android:4534500f0b65205acc5a46",
+        "android_client_info": {
+          "package_name": "com.android.test"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAiegcZbF8JrslmX4Lujy8LYSUz17rBYMU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:550928356659:android:3d56b4d43b984dcecc5a46",
+        "android_client_info": {
+          "package_name": "com.login"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAiegcZbF8JrslmX4Lujy8LYSUz17rBYMU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
