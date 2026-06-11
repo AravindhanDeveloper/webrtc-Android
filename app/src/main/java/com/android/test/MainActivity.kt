@@ -16,6 +16,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
+import androidx.compose.material.icons.automirrored.filled.VolumeOff
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -468,7 +470,7 @@ class MainActivity : ComponentActivity() {
                 )
                 // Speaker
                 CallControlButton(
-                    icon    = if (isSpeakerOn) Icons.Default.VolumeUp else Icons.Default.VolumeOff,
+                    icon    = if (isSpeakerOn) Icons.AutoMirrored.Filled.VolumeUp else Icons.AutoMirrored.Filled.VolumeOff,
                     label   = if (isSpeakerOn) "Speaker" else "Earpiece",
                     active  = isSpeakerOn,
                     tint    = MeetWhite,

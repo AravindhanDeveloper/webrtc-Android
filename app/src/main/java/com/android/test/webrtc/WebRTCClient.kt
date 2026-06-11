@@ -136,6 +136,7 @@ class WebRTCClient(
 
     fun toggleSpeaker(enable: Boolean) {
         val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as android.media.AudioManager
+        @Suppress("DEPRECATION")
         audioManager.isSpeakerphoneOn = enable
         audioManager.mode = if (enable) android.media.AudioManager.MODE_IN_COMMUNICATION else android.media.AudioManager.MODE_NORMAL
     }
