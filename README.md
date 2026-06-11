@@ -34,3 +34,14 @@ This is a WebRTC-based Android application.
 - **`app/`**: Contains the source code, XML layouts, and resources for the main application.
 - **`build.gradle.kts`**: Project-level and Module-level Gradle configuration scripts using Kotlin DSL.
 - **`gradlew` / `gradlew.bat`**: Gradle wrapper scripts for building the project from the command line without requiring a global Gradle installation.
+
+## Firebase Configuration
+
+This application integrates Firebase (Analytics & Realtime Database). To make it run properly, you must supply your own `google-services.json`.
+
+1. Go to the [Firebase Console](https://console.firebase.google.com/).
+2. Create a new project or select an existing one.
+3. Add a new Android app to your project with the package name: `com.android.test`.
+4. Download the `google-services.json` file provided by Firebase.
+5. Place the downloaded `google-services.json` file directly into the `app/` directory of this repository.
+6. Make sure to configure Realtime Database rules in the Firebase console if you are using it for WebRTC signaling.
